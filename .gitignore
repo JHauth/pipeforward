@@ -1,0 +1,9 @@
+.venv/
+*.pth
+data/
+**/__pycache__
+job-error*
+job-output*
+pipeforward.egg-info/
+.DS_Store
+*.csv

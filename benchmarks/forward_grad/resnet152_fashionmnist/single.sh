@@ -1,0 +1,29 @@
+#!/bin/bash
+
+#SBATCH --job-name=resnet152-single-benchmark
+#SBATCH --partition=normal
+#SBATCH --time=110:00
+#SBATCH --mail-type=ALL
+#SBATCH --output="job-output-single-resnet152"
+#SBATCH --error="job-error-single-resnet152"
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=16
+#SBATCH --gres=gpu:full:1
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+
+export VENVDIR=./.venv
+export PYDIR=./src
+
+# Set up modules.
+module purge
+module load compiler/gnu/13
+module load devel/cuda/12.4
+
+source ${VENVDIR}/bin/activate
+pip install -e .
+
+export MASTER_PORT=29500
+export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+
+srun python ./benchmarks/forward_grad/resnet152_fashionmnist/single.py --lr 2e-6

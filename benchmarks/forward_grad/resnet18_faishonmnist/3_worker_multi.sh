@@ -1,0 +1,29 @@
+#!/bin/bash
+
+#SBATCH --job-name=resnet18-faishonmnist-3-multi-benchmark
+#SBATCH --partition=normal
+#SBATCH --time=50:00
+#SBATCH --mail-type=ALL
+#SBATCH --output="job-output-faishonmnist-3-multi-resnet18"
+#SBATCH --error="job-error-faishonmnist-3-multi-resnet18"
+#SBATCH --nodes=1
+#SBATCH --cpus-per-task=16
+#SBATCH --gres=gpu:full:3
+#SBATCH --nodes=1
+#SBATCH --ntasks=3
+
+export VENVDIR=./.venv
+export PYDIR=./src
+
+# Set up modules.
+module purge
+module load compiler/gnu/13
+module load devel/cuda/12.4
+
+source ${VENVDIR}/bin/activate
+pip install -e .
+
+export MASTER_PORT=29500
+export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n 1)
+
+srun python ./benchmarks/forward_grad/resnet18_faishonmnist/multi.py --lr 5e-6 --wd 0.9 --momentum 5e-4
